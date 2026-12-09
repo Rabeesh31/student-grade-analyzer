@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050507">
+  <title>Gradeflow — Student Grade Analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Gradeflow home">
+        <span class="brand-mark">g<span>.</span></span>
+        <span class="brand-text">gradeflow</span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">01</span> Overview</button>
+        <button class="nav-link" data-view="students"><span class="nav-icon">02</span> Students</button>
+        <button class="nav-link" data-view="classes"><span class="nav-icon">03</span> Classes</button>
+        <button class="nav-link" id="nav-subjects" type="button"><span class="nav-icon">04</span> Subjects</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-orbit">✳</div>
+          <strong>Small steps,<br>big progress.</strong>
+          <span>Keep every learner moving forward.</span>
+          <i class="help-pulse"></i>
+        </div>
+        <div class="profile">
+          <div class="avatar">SA</div>
+          <div><strong>School admin</strong><span>Grade manager</span></div>
+          <span class="profile-dots">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace <span>/</span> <strong id="breadcrumb-view">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="save-status"><i></i><span id="save-status">Connected</span></span>
+          <button class="icon-button" id="export-button" title="Export all classes as CSV" aria-label="Export CSV">⇩</button>
+          <button class="button button-dark top-add" id="top-add-student">＋ <span>Add student</span></button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="view-panel active" id="view-dashboard">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> Classroom overview</p>
+              <h1><span id="greeting">Good morning</span>, educator</h1>
+              <p class="subtitle">Here's what's happening with your students today.</p>
+            </div>
+            <label class="class-picker-wrap">
+              <span>Viewing</span>
+              <select id="class-picker" aria-label="Select class"></select>
+              <span class="picker-chevron">⌄</span>
+            </label>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card stat-green">
+              <div class="stat-top"><span>Total students</span><span class="stat-icon">♙</span></div>
+              <div class="stat-value" id="stat-students">0</div>
+              <div class="stat-foot"><span class="stat-note">In this class</span><span class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            </article>
+            <article class="stat-card stat-white">
+              <div class="stat-top"><span>Class average</span><span class="stat-icon icon-lilac">↗</span></div>
+              <div class="stat-value"><span id="stat-average">0</span><small>%</small></div>
+              <div class="stat-foot"><span class="stat-note">Across all subjects</span><span class="stat-trend">↗ steady progress</span></div>
+            </article>
+            <article class="stat-card stat-white">
+              <div class="stat-top"><span>Pass rate</span><span class="stat-icon icon-peach">✓</span></div>
+              <div class="stat-value"><span id="stat-pass">0</span><small>%</small></div>
+              <div class="stat-foot"><span class="stat-note">Meeting expectations</span><span class="stat-trend">Keep it up</span></div>
+            </article>
+            <article class="stat-card stat-white stat-topper">
+              <div class="stat-top"><span>Top performer</span><span class="stat-icon icon-yellow">✦</span></div>
+              <div class="topper-name" id="stat-topper">—</div>
+              <div class="stat-foot"><span class="stat-note" id="topper-score">No results yet</span><span class="topper-medal">★</span></div>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel subject-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">SUBJECT SNAPSHOT</p><h2>Class performance</h2></div>
+                <div class="panel-tools"><span class="panel-badge">Average marks</span><button class="button button-light button-tiny" type="button" id="edit-subjects-panel">✎ <span>Edit subjects</span></button></div>
+              </div>
+              <div class="subject-list" id="subject-performance"></div>
+            </article>
+            <article class="panel ranking-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">LEADERBOARD</p><h2>Top students</h2></div>
+                <button class="text-button" data-open-view="students">View all <span>→</span></button>
+              </div>
+              <div class="ranking-list" id="top-students"></div>
+            </article>
+          </div>
+          <article class="panel recent-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">LATEST RESULTS</p><h2>Student overview</h2></div>
+              <button class="button button-light" data-open-view="students">All students <span>→</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>STUDENT</th><th>TOTAL MARKS</th><th>AVERAGE</th><th>GRADE</th><th>STATUS</th><th></th></tr></thead>
+                <tbody id="recent-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-students">
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR CLASSROOM</p><h1>Students</h1><p class="subtitle">Browse results and open a student's report card.</p></div>
+            <button class="button button-dark" id="students-add">＋ Add student</button>
+          </div>
+          <article class="panel student-directory">
+            <div class="directory-toolbar">
+              <div><h2 id="directory-title">All students</h2><span id="directory-count">0 students</span></div>
+              <label class="search-box"><span>⌕</span><input id="student-search" type="search" placeholder="Search students..." aria-label="Search students"></label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>STUDENT</th><th>TOTAL MARKS</th><th>AVERAGE</th><th>GRADE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+                <tbody id="students-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-classes">
+          <div class="page-heading">
+            <div><p class="eyebrow">CLASSROOMS</p><h1>Classes</h1><p class="subtitle">Compare progress across all your classes.</p></div>
+            <button class="button button-dark" id="add-class-button">＋ Add class</button>
+          </div>
+          <div class="class-summary-grid" id="class-summary-grid"></div>
+          <article class="panel classes-panel">
+            <div class="panel-heading"><div><p class="eyebrow">ALL CLASSROOMS</p><h2>Class comparison</h2></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>CLASS</th><th>STUDENTS</th><th>CLASS AVERAGE</th><th>PASS RATE</th><th>TOP PERFORMER</th></tr></thead>
+                <tbody id="classes-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+      <footer class="footer"><span>Made for better learning outcomes</span><span>Gradeflow <b>·</b> Student Grade Analyzer</span></footer>
+    </main>
+  </div>
+
+  <dialog class="modal" id="student-dialog">
+    <form id="student-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">NEW RECORD</p><h2>Add a student</h2></div><button class="modal-close" type="button" data-close-dialog="student-dialog" aria-label="Close">×</button></div>
+      <p class="modal-hint">Add a name and marks for each subject. Grades are calculated automatically.</p>
+      <label class="field-label" for="student-name">Student name</label>
+      <input class="text-input" id="student-name" name="name" maxlength="80" placeholder="e.g. Alex Morgan" required>
+      <div class="marks-grid" id="marks-fields"></div>
+      <p class="form-error" id="student-error" role="alert"></p>
+      <div class="modal-actions"><button class="button button-light" type="button" data-close-dialog="student-dialog">Cancel</button><button class="button button-dark" type="submit">Save student <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="subject-dialog">
+    <form id="subject-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">CONFIGURE</p><h2>Edit subjects</h2></div><button class="modal-close" type="button" data-close-dialog="subject-dialog" aria-label="Close">×</button></div>
+      <p class="modal-hint">Rename, add or remove subjects. Renaming keeps every student's marks. New subjects start with the mark you choose for existing students. Removing a subject deletes its marks.</p>
+      <div class="subject-editor-head"><span>Subject name</span><span>Start mark</span><span></span></div>
+      <div class="subject-editor" id="subject-editor"></div>
+      <button class="button button-light add-subject" type="button" id="add-subject-row">＋ Add subject</button>
+      <p class="form-error" id="subject-error" role="alert"></p>
+      <div class="modal-actions"><button class="button button-light" type="button" data-close-dialog="subject-dialog">Cancel</button><button class="button button-dark" type="submit">Save subjects <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-small" id="class-dialog">
+    <form id="class-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">NEW CLASSROOM</p><h2>Create a class</h2></div><button class="modal-close" type="button" data-close-dialog="class-dialog" aria-label="Close">×</button></div>
+      <label class="field-label" for="class-name">Class name</label>
+      <input class="text-input" id="class-name" maxlength="50" placeholder="e.g. Year 10B" required>
+      <p class="form-error" id="class-error" role="alert"></p>
+      <div class="modal-actions"><button class="button button-light" type="button" data-close-dialog="class-dialog">Cancel</button><button class="button button-dark" type="submit">Create class <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal report-modal" id="report-dialog">
+    <div id="report-content"></div>
+    <div class="modal-actions"><button class="button button-light" type="button" data-close-dialog="report-dialog">Close</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
